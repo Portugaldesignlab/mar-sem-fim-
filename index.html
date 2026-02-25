@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mar Sem Fim — Portugal e o Mundo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+JP:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://unpkg.com/topojson-client@3/dist/topojson-client.min.js"></script>
+<style>
+:root {
+  --white: #FAFAF8;
+  --cream: #F5EFE0;
+  --gold: #C8A255;
+  --gold-light: #E8D5A3;
+  --gold-dark: #9A7A35;
+  --navy: #1C2B4A;
+  --navy-light: #2D4070;
+  --charcoal: #2C2C2C;
+  --gray: #7A7A7A;
+  --gray-light: #EBEBEB;
+  --red-pt: #C0392B;
+  --green-br: #2D8A4E;
+  --orange-in: #D4631E;
+  --teal-jp: #1A6B6B;
+  --rust-af: #8B5A3A;
+  --sand-my: #B8860B;
+  --font-head: 'Cormorant Garamond', 'Noto Serif JP', Georgia, serif;
+  --font-body: 'EB Garamond', 'Noto Serif JP', Georgia, serif;
+  --transition: 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  background: var(--white);
+  color: var(--charcoal);
+  font-family: var(--font-body);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 1.2rem 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(250,250,248,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--gray-light);
+  transition: var(--transition);
+}
+
+.nav-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+}
+
+.nav-logo-mark {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-logo-mark svg {
+  width: 100%;
+  height: 100%;
+}
+
+.nav-title {
+  font-family: var(--font-head);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--navy);
+  letter-spacing: 0.02em;
+}
+
+.nav-subtitle {
+  font-size: 0.75rem;
+  color: var(--gray);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: var(--font-body);
+}
+
+.lang-switcher {
+  display: flex;
+  gap: 0.25rem;
+  border: 1px solid var(--gray-light);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.lang-btn {
+  padding: 0.4rem 0.8rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--gray);
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  line-height: 1;
+}
+
+.lang-btn .lang-flag {
+  font-size: 0.9rem;
+}
+
+.lang-btn:hover { background: var(--gray-light); color: var(--navy); }
+.lang-btn.active { background: var(--navy); color: var(--white); }
+
+/* ─── HERO ─── */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8rem 2rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse 80% 60% at 50% 40%, rgba(200,162,85,0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 80% at 80% 20%, rgba(28,43,74,0.04) 0%, transparent 60%);
+}
+
+.hero-compass {
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 2rem;
+  opacity: 0;
+  animation: fadeUp 1s 0.3s forwards;
+}
+
+.hero-eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-family: var(--font-body);
+  margin-bottom: 1rem;
+  opacity: 0;
+  animation: fadeUp 1s 0.5s forwards;
+}
+
+.hero-title {
+  font-family: var(--font-head);
+  font-size: clamp(3.5rem, 10vw, 8rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: fadeUp 1s 0.7s forwards;
+}
+
+.hero-title em {
+  font-style: italic;
+  color: var(--gold-dark);
+}
+
+.hero-subtitle {
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  color: var(--gray);
+  max-width: 560px;
+  font-weight: 400;
+  font-style: italic;
+  opacity: 0;
+  animation: fadeUp 1s 0.9s forwards;
+  margin-bottom: 3rem;
+}
+
+.hero-langs {
+  display: flex;
+  gap: 2.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 3.5rem;
+  opacity: 0;
+  animation: fadeUp 1s 1.1s forwards;
+}
+
+.hero-lang-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.hero-lang-word {
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--navy);
+  font-style: italic;
+}
+
+.hero-lang-script {
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+
+.scroll-indicator {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0;
+  animation: fadeUp 1s 1.5s forwards;
+  cursor: pointer;
+}
+
+.scroll-indicator span {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gray);
+  data-i18n: "hero_scroll";
+}
+
+.scroll-line {
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+/* ─── SECTION HEADERS ─── */
+.section-header {
+  text-align: center;
+  padding: 5rem 2rem 3rem;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.section-eyebrow {
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-family: var(--font-body);
+  margin-bottom: 0.8rem;
+  display: block;
+}
+
+.section-title {
+  font-family: var(--font-head);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 400;
+  color: var(--navy);
+  line-height: 1.1;
+  margin-bottom: 1rem;
+}
+
+.section-subtitle {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  color: var(--gray);
+  font-style: italic;
+}
+
+.section-divider {
+  width: 60px;
+  height: 1px;
+  background: var(--gold);
+  margin: 1.5rem auto 0;
+}
+
+/* ─── GLOBE SECTION ─── */
+#globe-section {
+  padding: 2rem 2rem 5rem;
+  background: var(--white);
+}
+
+.globe-container {
+  position: relative;
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#globe-canvas {
+  width: 100%;
+  max-width: 680px;
+  height: 500px;
+  cursor: grab;
+  border-radius: 2px;
+}
+
+#globe-canvas:active { cursor: grabbing; }
+
+.globe-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.2rem;
+  margin-top: 2rem;
+}
+
+.globe-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--gray);
+  font-family: var(--font-body);
+}
+
+.globe-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.globe-legend-line {
+  width: 24px;
+  height: 2px;
+  flex-shrink: 0;
+}
+
+.globe-tooltip {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  background: rgba(255,255,255,0.95);
+  border: 1px solid var(--gray-light);
+  padding: 0.6rem 0.9rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--navy);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  max-width: 200px;
+  line-height: 1.4;
+}
+
+.globe-instructions {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--gray);
+  text-align: center;
+  margin-top: 0.8rem;
+  font-family: var(--font-body);
+}
+
+/* ─── TIMELINE SECTION ─── */
+#timeline-section {
+  padding: 2rem 0 5rem;
+  background: var(--white);
+  position: relative;
+}
+
+.timeline-wrapper {
+  position: relative;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+#timeline-svg {
+  width: 100%;
+  overflow: visible;
+}
+
+/* ─── EXCHANGE SECTION ─── */
+#exchange-section {
+  padding: 2rem 2rem 6rem;
+  background: var(--cream);
+}
+
+.exchange-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.exchange-card {
+  background: var(--white);
+  border: 1px solid var(--gray-light);
+  overflow: hidden;
+  transition: var(--transition);
+  cursor: pointer;
+}
+
+.exchange-card:hover {
+  box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+  transform: translateY(-3px);
+}
+
+.card-header {
+  padding: 1.5rem 1.8rem 1rem;
+  border-bottom: 1px solid var(--gray-light);
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.card-emoji {
+  font-size: 2rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.card-meta { flex: 1; }
+
+.card-year {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-family: var(--font-body);
+  margin-bottom: 0.2rem;
+  display: block;
+}
+
+.card-name {
+  font-family: var(--font-head);
+  font-size: 1.6rem;
+  font-weight: 500;
+  color: var(--navy);
+  line-height: 1;
+  margin-bottom: 0.3rem;
+}
+
+.card-accent {
+  width: 24px;
+  height: 2px;
+  margin-top: 0.4rem;
+}
+
+.card-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+
+.exchange-col {
+  padding: 1.2rem 1.5rem;
+  transition: var(--transition);
+}
+
+.exchange-col:first-child {
+  border-right: 1px solid var(--gray-light);
+}
+
+.exchange-col-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gray);
+  font-family: var(--font-body);
+  margin-bottom: 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.exchange-col-label::before {
+  content: '';
+  width: 12px;
+  height: 1px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.exchange-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.exchange-list li {
+  font-size: 0.82rem;
+  color: var(--charcoal);
+  line-height: 1.4;
+  padding-left: 0.8rem;
+  position: relative;
+}
+
+.exchange-list li::before {
+  content: '·';
+  position: absolute;
+  left: 0;
+  color: var(--gold);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+/* ─── LEGACY SECTION ─── */
+#legacy-section {
+  padding: 2rem 2rem 6rem;
+  background: var(--white);
+}
+
+.legacy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2px;
+  max-width: 1100px;
+  margin: 0 auto;
+  background: var(--gray-light);
+  border: 1px solid var(--gray-light);
+}
+
+.legacy-item {
+  background: var(--white);
+  padding: 2rem 1.8rem;
+  transition: var(--transition);
+}
+
+.legacy-item:hover { background: var(--cream); }
+
+.legacy-icon {
+  font-size: 2.2rem;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.legacy-category {
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-family: var(--font-body);
+  margin-bottom: 0.4rem;
+}
+
+.legacy-title {
+  font-family: var(--font-head);
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--navy);
+  margin-bottom: 0.6rem;
+  line-height: 1.2;
+}
+
+.legacy-desc {
+  font-size: 0.85rem;
+  color: var(--gray);
+  line-height: 1.6;
+}
+
+.legacy-flag-row {
+  display: flex;
+  gap: 0.3rem;
+  margin-top: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.legacy-flag {
+  font-size: 1.1rem;
+}
+
+/* ─── MODERN COMPARE ─── */
+#compare-section {
+  padding: 2rem 2rem 6rem;
+  background: var(--navy);
+}
+
+#compare-section .section-header {
+  color: var(--white);
+}
+
+#compare-section .section-title {
+  color: var(--white);
+}
+
+#compare-section .section-subtitle {
+  color: rgba(255,255,255,0.6);
+}
+
+#compare-section .section-divider {
+  background: var(--gold);
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  max-width: 900px;
+  margin: 0 auto;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.compare-item {
+  padding: 2rem;
+  background: var(--navy);
+}
+
+.compare-era {
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-family: var(--font-body);
+  margin-bottom: 0.6rem;
+}
+
+.compare-title {
+  font-family: var(--font-head);
+  font-size: 1.4rem;
+  color: var(--white);
+  font-weight: 400;
+  margin-bottom: 0.8rem;
+}
+
+.compare-text {
+  font-size: 0.88rem;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.7;
+}
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--charcoal);
+  color: rgba(255,255,255,0.5);
+  padding: 3rem 2rem;
+  text-align: center;
+}
+
+.footer-inner {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.footer-logo {
+  font-family: var(--font-head);
+  font-size: 1.8rem;
+  color: rgba(255,255,255,0.85);
+  margin-bottom: 0.5rem;
+  font-style: italic;
+  font-weight: 300;
+}
+
+.footer-langs {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin: 1rem 0;
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.4);
+}
+
+.footer-text {
+  font-size: 0.78rem;
+  line-height: 1.8;
+  margin-bottom: 0.5rem;
+}
+
+.footer-divider {
+  width: 40px;
+  height: 1px;
+  background: var(--gold);
+  margin: 1.5rem auto;
+  opacity: 0.5;
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.4; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(0.7); }
+}
+
+@keyframes routeDraw {
+  from { stroke-dashoffset: 1000; }
+  to   { stroke-dashoffset: 0; }
+}
+
+.fade-in {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 700px) {
+  nav { padding: 1rem 1.2rem; }
+  .nav-subtitle { display: none; }
+  .card-body { grid-template-columns: 1fr; }
+  .exchange-col:first-child { border-right: none; border-bottom: 1px solid var(--gray-light); }
+  .compare-grid { grid-template-columns: 1fr; }
+  .hero-langs { gap: 1.5rem; }
+  .lang-btn { padding: 0.35rem 0.55rem; font-size: 0.7rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo-mark">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="16" cy="16" r="13" stroke="#C8A255" stroke-width="1"/>
+        <line x1="16" y1="3" x2="16" y2="29" stroke="#C8A255" stroke-width="0.8"/>
+        <line x1="3" y1="16" x2="29" y2="16" stroke="#C8A255" stroke-width="0.8"/>
+        <line x1="7.2" y1="7.2" x2="24.8" y2="24.8" stroke="#C8A255" stroke-width="0.5" stroke-opacity="0.5"/>
+        <line x1="24.8" y1="7.2" x2="7.2" y2="24.8" stroke="#C8A255" stroke-width="0.5" stroke-opacity="0.5"/>
+        <polygon points="16,4 17.5,14 16,12 14.5,14" fill="#1C2B4A"/>
+        <circle cx="16" cy="16" r="2" fill="#C8A255"/>
+      </svg>
+    </div>
+    <div>
+      <div class="nav-title" data-i18n="nav_title">Mar Sem Fim</div>
+      <div class="nav-subtitle" data-i18n="nav_subtitle">Os Descobrimentos Portugueses</div>
+    </div>
+  </div>
+  <div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('pt')"><span class="lang-flag">🇵🇹</span>PT</button>
+    <button class="lang-btn" onclick="setLang('zh')"><span class="lang-flag">🇨🇳</span>中文</button>
+    <button class="lang-btn" onclick="setLang('ms')"><span class="lang-flag">🇲🇾</span>MS</button>
+    <button class="lang-btn" onclick="setLang('ja')"><span class="lang-flag">🇯🇵</span>日本語</button>
+  </div>
+</nav>
+
+<!-- ─── HERO ─── -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-compass">
+    <svg viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="45" cy="45" r="42" stroke="#C8A255" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <circle cx="45" cy="45" r="32" stroke="#1C2B4A" stroke-width="0.8" stroke-opacity="0.3"/>
+      <circle cx="45" cy="45" r="4" fill="#C8A255"/>
+      <polygon points="45,8 48,40 45,36 42,40" fill="#1C2B4A"/>
+      <polygon points="45,82 42,50 45,54 48,50" fill="#C8A255" fill-opacity="0.6"/>
+      <polygon points="82,45 50,42 54,45 50,48" fill="#7A7A7A" fill-opacity="0.5"/>
+      <polygon points="8,45 40,48 36,45 40,42" fill="#7A7A7A" fill-opacity="0.5"/>
+      <text x="45" y="5" text-anchor="middle" font-size="7" fill="#1C2B4A" font-family="serif">N</text>
+    </svg>
+  </div>
+  <p class="hero-eyebrow" data-i18n="hero_eyebrow">1415 — 1580</p>
+  <h1 class="hero-title"><em data-i18n="hero_title">Mar Sem Fim</em></h1>
+  <p class="hero-subtitle" data-i18n="hero_subtitle">A epopeia portuguesa e o mundo que moldou</p>
+  
+  <div class="hero-langs">
+    <div class="hero-lang-item">
+      <span class="hero-lang-word">Mar Sem Fim</span>
+      <span class="hero-lang-script">Português 🇵🇹</span>
+    </div>
+    <div class="hero-lang-item">
+      <span class="hero-lang-word">无尽之海</span>
+      <span class="hero-lang-script">中文 🇨🇳</span>
+    </div>
+    <div class="hero-lang-item">
+      <span class="hero-lang-word">Lautan Tanpa Batas</span>
+      <span class="hero-lang-script">Melayu 🇲🇾</span>
+    </div>
+    <div class="hero-lang-item">
+      <span class="hero-lang-word">果てなき海</span>
+      <span class="hero-lang-script">日本語 🇯🇵</span>
+    </div>
+  </div>
+
+  <div class="scroll-indicator" onclick="document.getElementById('globe-section').scrollIntoView({behavior:'smooth'})">
+    <span data-i18n="hero_scroll">Navegar a história</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ─── GLOBE SECTION ─── -->
+<section id="globe-section">
+  <div class="section-header fade-in">
+    <span class="section-eyebrow" data-i18n="globe_eyebrow">Rotas Marítimas · 海上航线 · Laluan Laut · 航路</span>
+    <h2 class="section-title" data-i18n="globe_title">As Rotas do Mar</h2>
+    <p class="section-subtitle" data-i18n="globe_subtitle">500 anos de conexões marítimas que uniram o mundo</p>
+    <div class="section-divider"></div>
+  </div>
+  <div class="globe-container">
+    <canvas id="globe-canvas"></canvas>
+    <div class="globe-tooltip" id="globe-tooltip"></div>
+    <p class="globe-instructions" data-i18n="globe_instructions">↕ Arraste para rodar o globo · 拖动旋转地球 · Seret untuk memutar glob · ドラッグして地球儀を回転</p>
+    <div class="globe-legend">
+      <div class="globe-legend-item"><div class="globe-legend-dot" style="background:#C8A255"></div><span data-i18n="leg_origin">Lisboa — Origem</span></div>
+      <div class="globe-legend-item"><div class="globe-legend-line" style="background:#C8A255"></div><span data-i18n="leg_africa">Rota Africana</span></div>
+      <div class="globe-legend-item"><div class="globe-legend-line" style="background:#2D8A4E"></div><span data-i18n="leg_brazil">Rota do Brasil</span></div>
+      <div class="globe-legend-item"><div class="globe-legend-line" style="background:#4A7FC1"></div><span data-i18n="leg_india">Rota da Índia</span></div>
+      <div class="globe-legend-item"><div class="globe-legend-line" style="background:#C0392B"></div><span data-i18n="leg_asia">Rota da Ásia</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TIMELINE SECTION ─── -->
+<section id="timeline-section">
+  <div class="section-header fade-in">
+    <span class="section-eyebrow" data-i18n="timeline_eyebrow">Cronologia · 年表 · Kronologi · 年代記</span>
+    <h2 class="section-title" data-i18n="timeline_title">Cronologia dos Descobrimentos</h2>
+    <p class="section-subtitle" data-i18n="timeline_subtitle">Da Ceuta ao Japão — um século de explorações</p>
+    <div class="section-divider"></div>
+  </div>
+  <div class="timeline-wrapper">
+    <svg id="timeline-svg"></svg>
+  </div>
+</section>
+
+<!-- ─── EXCHANGE SECTION ─── -->
+<section id="exchange-section">
+  <div class="section-header fade-in">
+    <span class="section-eyebrow" data-i18n="exchange_eyebrow">Intercâmbio · 交流 · Pertukaran · 交流</span>
+    <h2 class="section-title" data-i18n="exchange_title">Trocas Culturais</h2>
+    <p class="section-subtitle" data-i18n="exchange_subtitle">O que Portugal deu ao mundo e o que o mundo deu a Portugal</p>
+    <div class="section-divider"></div>
+  </div>
+  <div class="exchange-grid" id="exchange-grid"></div>
+</section>
+
+<!-- ─── LEGACY SECTION ─── -->
+<section id="legacy-section">
+  <div class="section-header fade-in">
+    <span class="section-eyebrow" data-i18n="legacy_eyebrow">Hoje · 今天 · Hari Ini · 今日</span>
+    <h2 class="section-title" data-i18n="legacy_title">O Legado Vivo</h2>
+    <p class="section-subtitle" data-i18n="legacy_subtitle">Influências que perduram até hoje em todo o mundo</p>
+    <div class="section-divider"></div>
+  </div>
+  <div class="legacy-grid" id="legacy-grid"></div>
+</section>
+
+<!-- ─── COMPARE SECTION ─── -->
+<section id="compare-section">
+  <div class="section-header fade-in" style="color:white">
+    <span class="section-eyebrow" data-i18n="compare_eyebrow">Então vs. Agora · 过去与现在 · Dahulu vs. Kini · 過去と現在</span>
+    <h2 class="section-title" data-i18n="compare_title">O Mundo Antes e Depois</h2>
+    <p class="section-subtitle" data-i18n="compare_subtitle">Como as rotas portuguesas transformaram o planeta</p>
+    <div class="section-divider"></div>
+  </div>
+  <div class="compare-grid" id="compare-grid"></div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">Mar Sem Fim</div>
+    <div class="footer-langs">
+      <span>果てなき海</span>·<span>无尽之海</span>·<span>Lautan Tanpa Batas</span>
+    </div>
+    <div class="footer-divider"></div>
+    <p class="footer-text" data-i18n="footer_text">Uma plataforma educativa sobre os Descobrimentos Portugueses e o seu impacto global.</p>
+    <p class="footer-text" style="margin-top:0.3rem; font-size:0.7rem; opacity:0.5;">1415 – 1580 · Portugal · CPLP</p>
+  </div>
+</footer>
+
+<script>
+// ══════════════════════════════════════════
+// TRANSLATIONS
+// ══════════════════════════════════════════
+const translations = {
+  pt: {
+    nav_title: "Mar Sem Fim", nav_subtitle: "Os Descobrimentos Portugueses",
+    hero_eyebrow: "1415 — 1580 · A Era das Descobertas",
+    hero_title: "Mar Sem Fim", hero_subtitle: "A epopeia portuguesa e o mundo que moldou",
+    hero_scroll: "Navegar a história",
+    globe_eyebrow: "Rotas Marítimas · 海上航线 · Laluan Laut · 航路",
+    globe_title: "As Rotas do Mar", globe_subtitle: "500 anos de conexões marítimas que uniram o mundo",
+    globe_instructions: "↕ Arraste para rodar o globo",
+    leg_origin: "Lisboa — Origem", leg_africa: "Rota Africana", leg_brazil: "Rota do Brasil",
+    leg_india: "Rota da Índia", leg_asia: "Rota da Ásia",
+    timeline_eyebrow: "Cronologia · 年表 · Kronologi · 年代記",
+    timeline_title: "Cronologia dos Descobrimentos", timeline_subtitle: "Da Ceuta ao Japão — um século de explorações",
+    exchange_eyebrow: "Intercâmbio · 交流 · Pertukaran · 交流",
+    exchange_title: "Trocas Culturais", exchange_subtitle: "O que Portugal deu ao mundo e o que o mundo deu a Portugal",
+    brought_label: "Portugal levou →", received_label: "← Portugal recebeu",
+    legacy_eyebrow: "Hoje · 今天 · Hari Ini · 今日",
+    legacy_title: "O Legado Vivo", legacy_subtitle: "Influências que perduram até hoje em todo o mundo",
+    compare_eyebrow: "Então vs. Agora · 过去与现在 · Dahulu vs. Kini · 過去と現在",
+    compare_title: "O Mundo Antes e Depois", compare_subtitle: "Como as rotas portuguesas transformaram o planeta",
+    footer_text: "Uma plataforma educativa sobre os Descobrimentos Portugueses e o seu impacto global."
+  },
+  zh: {
+    nav_title: "无尽之海", nav_subtitle: "葡萄牙大航海时代",
+    hero_eyebrow: "1415 — 1580 · 大发现时代",
+    hero_title: "无尽之海", hero_subtitle: "葡萄牙史诗与其塑造的世界",
+    hero_scroll: "探索历史",
+    globe_eyebrow: "Rotas Marítimas · 海上航线 · Laluan Laut · 航路",
+    globe_title: "海上航线", globe_subtitle: "500年的海上联系，连接了整个世界",
+    globe_instructions: "↕ 拖动旋转地球仪",
+    leg_origin: "里斯本 — 出发地", leg_africa: "非洲航线", leg_brazil: "巴西航线",
+    leg_india: "印度航线", leg_asia: "亚洲航线",
+    timeline_eyebrow: "Cronologia · 年表 · Kronologi · 年代記",
+    timeline_title: "大发现年表", timeline_subtitle: "从休达到日本——一个世纪的探索",
+    exchange_eyebrow: "Intercâmbio · 交流 · Pertukaran · 交流",
+    exchange_title: "文化交流", exchange_subtitle: "葡萄牙给予世界的与世界给予葡萄牙的",
+    brought_label: "葡萄牙带来 →", received_label: "← 葡萄牙带走",
+    legacy_eyebrow: "Hoje · 今天 · Hari Ini · 今日",
+    legacy_title: "活着的遗产", legacy_subtitle: "延续至今遍布世界的影响",
+    compare_eyebrow: "Então vs. Agora · 过去与现在 · Dahulu vs. Kini · 過去と現在",
+    compare_title: "世界的变迁", compare_subtitle: "葡萄牙航线如何改变了地球",
+    footer_text: "关于葡萄牙大发现时代及其全球影响的教育平台。"
+  },
+  ms: {
+    nav_title: "Lautan Tanpa Batas", nav_subtitle: "Zaman Penerokaan Portugis",
+    hero_eyebrow: "1415 — 1580 · Zaman Penerokaan",
+    hero_title: "Lautan Tanpa Batas", hero_subtitle: "Epik Portugis dan dunia yang dibentuknya",
+    hero_scroll: "Layari sejarah",
+    globe_eyebrow: "Rotas Marítimas · 海上航线 · Laluan Laut · 航路",
+    globe_title: "Laluan Laut", globe_subtitle: "500 tahun hubungan maritim yang menyatukan dunia",
+    globe_instructions: "↕ Seret untuk memutar glob",
+    leg_origin: "Lisbon — Asal", leg_africa: "Laluan Afrika", leg_brazil: "Laluan Brazil",
+    leg_india: "Laluan India", leg_asia: "Laluan Asia",
+    timeline_eyebrow: "Cronologia · 年表 · Kronologi · 年代記",
+    timeline_title: "Kronologi Penerokaan", timeline_subtitle: "Dari Ceuta ke Jepun — satu abad penerokaan",
+    exchange_eyebrow: "Intercâmbio · 交流 · Pertukaran · 交流",
+    exchange_title: "Pertukaran Budaya", exchange_subtitle: "Apa yang Portugal beri kepada dunia dan apa yang dunia beri kepada Portugal",
+    brought_label: "Portugal membawa →", received_label: "← Portugal menerima",
+    legacy_eyebrow: "Hoje · 今天 · Hari Ini · 今日",
+    legacy_title: "Warisan yang Hidup", legacy_subtitle: "Pengaruh yang kekal hingga hari ini di seluruh dunia",
+    compare_eyebrow: "Então vs. Agora · 过去与现在 · Dahulu vs. Kini · 過去と現在",
+    compare_title: "Dunia Sebelum dan Selepas", compare_subtitle: "Bagaimana laluan Portugis mengubah planet ini",
+    footer_text: "Platform pendidikan tentang Zaman Penerokaan Portugis dan impak globalnya."
+  },
+  ja: {
+    nav_title: "果てなき海", nav_subtitle: "ポルトガルの大航海時代",
+    hero_eyebrow: "1415 — 1580 · 大航海時代",
+    hero_title: "果てなき海", hero_subtitle: "ポルトガルの叙事詩と彼らが形作った世界",
+    hero_scroll: "歴史を航海する",
+    globe_eyebrow: "Rotas Marítimas · 海上航线 · Laluan Laut · 航路",
+    globe_title: "海の航路", globe_subtitle: "500年の海上接続が世界をつなげた",
+    globe_instructions: "↕ ドラッグして地球儀を回転させてください",
+    leg_origin: "リスボン — 出発地", leg_africa: "アフリカ航路", leg_brazil: "ブラジル航路",
+    leg_india: "インド航路", leg_asia: "アジア航路",
+    timeline_eyebrow: "Cronologia · 年表 · Kronologi · 年代記",
+    timeline_title: "発見の年代記", timeline_subtitle: "セウタから日本へ——一世紀の探検",
+    exchange_eyebrow: "Intercâmbio · 交流 · Pertukaran · 交流",
+    exchange_title: "文化交流", exchange_subtitle: "ポルトガルが世界に与えたものと世界からもらったもの",
+    brought_label: "ポルトガルがもたらしたもの →", received_label: "← ポルトガルが受け取ったもの",
+    legacy_eyebrow: "Hoje · 今天 · Hari Ini · 今日",
+    legacy_title: "生きた遺産", legacy_subtitle: "今日も世界中に残り続ける影響",
+    compare_eyebrow: "Então vs. Agora · 过去与现在 · Dahulu vs. Kini · 過去と現在",
+    compare_title: "世界の変容", compare_subtitle: "ポルトガルの航路が地球をどう変えたか",
+    footer_text: "ポルトガルの大航海時代とそのグローバルな影響に関する教育プラットフォーム。"
+  }
+};
+
+// ══════════════════════════════════════════
+// CULTURAL EXCHANGE DATA
+// ══════════════════════════════════════════
+const regions = [
+  {
+    id:'japan', emoji:'⛩️', year:1543, color:'#C0392B',
+    names:{ pt:'Japão', zh:'日本', ms:'Jepun', ja:'日本' },
+    coords:[129.9,32.7],
+    brought:{
+      pt:['Tempura — de "têmporas" (jejum cristão quadrimestral)','Castella (カステラ) — bolo de pão de Castela','Pão/pan (パン) — palavra do português','Tabaco e espingardas (tanegashima — tipo de arcabuz)','Cristianismo e técnicas de pintura a óleo ocidental','Konpeitō (金平糖) — confetti/confeito açucarado','Shabon (シャボン) — de sabão','Koppu (コップ) — de copo','Karuta (カルタ) — jogos de cartas portuguesas'],
+      zh:['天妇罗——来自葡萄牙语"têmporas"（四旬斋）','卡斯特拉蛋糕(カステラ)——"卡斯蒂利亚面包"','"パン"面包——来自葡语pão','烟草与火枪(种子岛——铁炮)','基督教与西方油画艺术','金平糖(金糖)——来自葡语confeito','肥皂：sabão→シャボン','杯子：koppu→コップ','卡牌游戏：カルタ'],
+      ms:['Tempura — dari "têmporas" (puasa Kristian)','Kek Castella (カステラ) — "roti Castile" dari Portugal','Roti pan (パン) — dari perkataan pão Portugal','Tembakau dan senapang tanegashima','Agama Kristian dan seni lukisan minyak Barat','Konpeitō (金平糖) — gula-gula konfeti','Shabon — dari sabão (sabun)','Koppu — dari copo (cawan)','Karuta — permainan kad Portugal'],
+      ja:['天ぷら — 四季の斎日「テンポラ」から（卵・乳製品断ちの日に魚・野菜を揚げた）','カステラ — 「カスティーリャのパン」pão de Castela','パン — ポルトガル語pãoがそのまま定着','タバコと鉄砲（種子島、1543年）','キリスト教と西洋油絵技法（南蛮美術）','金平糖 — コンフェイト（砂糖菓子）から','シャボン — sabão（石鹸）から','コップ — koppu（杯）から','カルタ — ポルトガルのカード遊び']
+    },
+    received:{
+      pt:['Lacas namban (arte sul-bárbara japonesa)','Biombos namban com portugueses','Prata japonesa — moeda de comércio vital','Porcelana japonesa — influência na arte','Seda japonesa — tecido de luxo'],
+      zh:['南蛮漆器（南蛮艺术）','描绘葡萄牙人的南蛮屏风','日本白银——重要的贸易货币','日本瓷器——对艺术的影响','日本丝绸——奢华织物'],
+      ms:['Seni lakuer Namban (seni Jepun Selatan Barbar)','Skrin Namban menggambarkan orang Portugis','Perak Jepun — mata wang perdagangan penting','Porselin Jepun — pengaruh pada seni','Sutera Jepun — fabrik mewah'],
+      ja:['南蛮漆工芸（南蛮美術）','南蛮屏風（ポルトガル人を描いた）','日本の銀 — 重要な交易通貨','日本の磁器 — 芸術への影響','日本の絹 — 高級繊維']
+    }
+  },
+  {
+    id:'malaysia', emoji:'🌺', year:1511, color:'#B8860B',
+    names:{ pt:'Malaca', zh:'马六甲', ms:'Melaka', ja:'マラッカ' },
+    coords:[102.2,2.2],
+    brought:{
+      pt:['Língua Kristang (crioulo luso-malaio, ainda falado hoje)','Forte A Famosa — arquitectura colonial em Malaca','Comunidade eurasiana — Bunga Raya Portuguesa','Palavras portuguesas no malaio: bendera (bandeira)','Bomba (bomba/bombeio), Gereja (igreja), Minggu (domingo)','Missa, Pesta (festa), Armada, Padre → Paderi','Culinária portuguesa-eurasiana: Devil\'s Curry, Feng'],
+      zh:['Kristang克里斯唐语（葡萄牙-马来混血克里奥尔语，至今仍在使用）','A Famosa要塞——马六甲的殖民地建筑','欧亚社区——葡萄牙Bunga Raya社区','葡语借词：bendera(旗)、bomba(泵)','gereja(教堂)、minggu(星期日)、padre→paderi(神父)','葡式欧亚菜肴：魔鬼咖喱、凤料理'],
+      ms:['Bahasa Kristang (kreol Portugis-Melayu, masih dituturkan)','Kota A Famosa — senibina kolonial di Melaka','Komuniti Eurasian — Bunga Raya Portugis','Perkataan Portugis dalam Bahasa Melayu: bendera, bomba','Gereja, minggu (dari domingo), padre→paderi, armada','Masakan Portugis-Eurasian: Devil\'s Curry, Feng'],
+      ja:['クリスタン語（ポルトガル・マレー語クレオール、現在も使用中）','A Famosaの要塞 — マラッカの植民地建築','ユーラシアコミュニティ — ポルトガル系「ブンガラヤ」','マレー語へのポルトガル語借用: bendera(旗)','bomba(ポンプ)、gereja(教会)、minggu(日曜)','ポルトガル・ユーラシア料理：デビルズカリー、フォン']
+    },
+    received:{
+      pt:['Especiarias das Molucas — noz-moscada, cravo, macis','Canela de Ceilão (via Malaca)','Pimenta-preta e gengibre frescos','Redes de comércio inter-asiáticas','Técnicas de construção naval malaias','Algodão e seda têxteis','Arroz e técnicas agrícolas tropicais'],
+      zh:['摩鹿加群岛香料——肉豆蔻、丁香、肉豆蔻皮','锡兰肉桂（经马六甲）','新鲜黑胡椒和姜','亚洲内部贸易网络','马来造船技术','棉布和丝绸纺织品','大米和热带农业技术'],
+      ms:['Rempah-ratus Kepulauan Maluku — buah pala, cengkih, bunga pala','Kayu manis Ceylon (melalui Melaka)','Lada hitam dan halia segar','Rangkaian perdagangan antara-Asia','Teknik pembinaan kapal Melayu','Kain kapas dan sutera','Beras dan teknik pertanian tropika'],
+      ja:['モルッカ諸島のスパイス — ナツメグ、クローブ、メース','セイロンシナモン（マラッカ経由）','黒胡椒と生姜（新鮮）','アジア域内の交易ネットワーク','マレーの造船技術','綿布と絹織物','米と熱帯農業技術']
+    }
+  },
+  {
+    id:'india', emoji:'🌶️', year:1498, color:'#D4631E',
+    names:{ pt:'Índia & Goa', zh:'印度与果阿', ms:'India & Goa', ja:'インド・ゴア' },
+    coords:[73.8,15.5],
+    brought:{
+      pt:['Vindaloo — de "carne de vinha d\'alhos" (vinho+alho)','Balchão — molho de peixe fermentado ao estilo português','Bebinca — bolo de camadas luso-goês (presente ainda hoje)','Pão (ainda dominante na padaria de Goa hoje)','Arquitetura barroca: Sé Catedral, Bom Jesus em Goa','Língua portuguesa (oficial em Goa até 1987)','Imprensa tipográfica — 1ª na Índia, Goa 1556','Tabaco e pimentos (introduzidos na culinária indiana)','Cacaju — levado do Brasil para a Índia pelos portugueses'],
+      zh:['猪肉酒蒜咖喱(Vindaloo)——源自葡式"酒蒜腌肉"','巴尔洽奥——葡式发酵鱼酱','Bebinca——仍在流行的葡萄牙-果阿多层蛋糕','pão面包（仍是果阿面包店的主角）','巴洛克建筑：果阿大教堂、仁慈耶稣圣殿','葡萄牙语（1987年前果阿官方语言）','印刷机——印度首台，果阿，1556年','烟草和辣椒（引入印度烹饪）','腰果——葡萄牙人从巴西带到印度'],
+      ms:['Vindaloo — dari "carne de vinha d\'alhos" (wain+bawang putih)','Balchão — sos ikan peram gaya Portugis','Bebinca — kek berlapis Portugis-Goa (masih popular)','Roti pão (masih dominan di kedai roti Goa hari ini)','Senibina barok: Katedral Sé, Bom Jesus di Goa','Bahasa Portugis (rasmi di Goa sehingga 1987)','Mesin cetak — pertama di India, Goa 1556','Tembakau dan lada benggala (diperkenalkan ke masakan India)','Gajus — dibawa dari Brazil ke India oleh Portugis'],
+      ja:['ヴィンダルー — 「ヴィーニャ・ダルゴス」(ワイン+にんにく漬け肉)から','バルチャオ — ポルトガル式発酵魚醤','ベビンカ — 今も人気のゴア風多層ケーキ','パン（ゴアのパン屋で今も主役）','バロック建築：ゴアのSé大聖堂、ボン・ジェズス聖堂','ポルトガル語（1987年まで公用語）','印刷機 — インド初、ゴア1556年','タバコとトウガラシ（インド料理への導入）','カシューナッツ — ポルトガルがブラジルからインドへ']
+    },
+    received:{
+      pt:['Pimenta-preta — a especiaria mais valiosa do mundo','Canela, cardamomo, cravinho, gengibre, açafrão','Tecidos de algodão indianos — musselina e chita','Índigo — corante azul para tecidos europeus','Teca — madeira para construção naval','Matematica árabe-indiana (numerais 0-9)','Caju — levado depois para África e Brasil','Rhubarbo e especiarias medicinais'],
+      zh:['黑胡椒——世界上最珍贵的香料','肉桂、豆蔻、丁香、姜、姜黄','印度棉布——印花细棉布和平纹细布','靛蓝——欧洲布料的蓝色染料','柚木——造船用木材','阿拉伯-印度数学（0-9数字）','腰果——后来带到非洲和巴西','大黄和药用香料'],
+      ms:['Lada hitam — rempah paling berharga di dunia','Kayu manis, kardamom, cengkih, halia, kunyit','Kain kapas India — muslin dan chintz','Indigo — pewarna biru untuk fabrik Eropah','Kayu jati — kayu untuk pembinaan kapal','Matematik Arab-India (nombor 0-9)','Gajus — kemudian dibawa ke Afrika dan Brazil','Rhubarb dan rempah perubatan'],
+      ja:['黒胡椒 — 世界で最も価値あるスパイス','シナモン、カルダモン、クローブ、生姜、ターメリック','インド綿布 — モスリンとチンツ','インジゴ(藍) — ヨーロッパ布の青色染料','チーク材 — 造船用木材','アラビア・インド数学（数字0〜9）','カシューナッツ — 後にアフリカ・ブラジルへ','ルバーブと薬用スパイス']
+    }
+  },
+  {
+    id:'china', emoji:'🏮', year:1513, color:'#8B1A1A',
+    names:{ pt:'China & Macau', zh:'中国与澳门', ms:'China & Macau', ja:'中国・マカオ' },
+    coords:[113.5,22.2],
+    brought:{
+      pt:['Pastel de nata → tarte de ovo (ubíquo em toda a Ásia)','Missões jesuítas — arte, ciência e astronomia ocidentais','Arquitetura barroca em Macau (ruínas de São Paulo)','Vinho do Porto — introduzido nas elites chinesas','Pimenta, tabaco, milho e batata-doce da América','Calendário gregoriano e relógios mecânicos','Técnicas de cartografia e navegação europeias','Chili/pimentos — transformaram a culinária chinesa'],
+      zh:['葡式蛋挞→香港蛋挞（遍及全亚洲）','耶稣会传教士——西方艺术、科学与天文学','澳门巴洛克建筑（圣保禄教堂遗址）','波特酒——引入中国精英阶层','美洲辣椒、烟草、玉米和红薯','公历和机械时钟','欧洲制图和航海技术','辣椒——彻底改变了中国烹饪'],
+      ms:['Pastel de Nata → Tart Telur (terdapat di seluruh Asia)','Misi Jesuit — seni, sains dan astronomi Barat','Senibina barok di Macau (runtuhan São Paulo)','Wain Porto — diperkenalkan kepada elit China','Lada, tembakau, jagung dan ubi keledek dari Amerika','Kalendar Gregorian dan jam mekanikal','Teknik kartografi dan navigasi Eropah','Cili/capsicum — mengubah masakan China'],
+      ja:['パステル・デ・ナタ → エッグタルト（アジア全域に普及）','イエズス会宣教師 — 西洋芸術・科学・天文学','マカオのバロック建築（聖ポール天主堂跡）','ポートワイン — 中国エリート層への紹介','アメリカ産唐辛子・タバコ・トウモロコシ・サツマイモ','グレゴリオ暦と機械時計','ヨーロッパの地図製作・航海技術','唐辛子 — 中国料理を根本から変えた']
+    },
+    received:{
+      pt:['Porcelana Ming — inspirou diretamente os azulejos','Seda — tecidos de luxo para a elite europeia','Chá — hábito do chá (via Macau para Europa)','Arte chinesa — chinoiserie nos palácios barrocos','Pólvora — tecnologia militar','Papel moeda — conceito financeiro inovador','Rhubarbo — medicinal valiosa','Seda e lacas — artesanato de luxo'],
+      zh:['明代瓷器——直接启发了葡萄牙蓝白瓷砖(azulejos)','丝绸——欧洲精英阶层的奢华织物','茶——饮茶习惯（经澳门传入欧洲）','中国艺术——巴洛克宫殿中的中国风','火药——军事技术','纸币——创新金融概念','大黄——珍贵药材','丝绸和漆器——奢华工艺品'],
+      ms:['Porselin Ming — mengilhami terus azulejos (jubin biru-putih)','Sutera — fabrik mewah untuk elit Eropah','Teh — tabiat minum teh (melalui Macau ke Eropah)','Seni China — chinoiserie di istana barok','Serbuk letup — teknologi tentera','Wang kertas — konsep kewangan inovatif','Rhubarb — perubatan bernilai','Sutera dan lakuer — kraf mewah'],
+      ja:['明代磁器 — アズレージョ（青白タイル）に直接影響','絹 — ヨーロッパ貴族の高級繊維','茶 — 飲茶の習慣（マカオ経由でヨーロッパへ）','中国美術 — バロック宮殿のシノワズリ','火薬 — 軍事技術','紙幣 — 革新的金融概念','ルバーブ — 貴重な薬草','絹と漆器 — 高級工芸品']
+    }
+  },
+  {
+    id:'brazil', emoji:'🌿', year:1500, color:'#2D8A4E',
+    names:{ pt:'Brasil', zh:'巴西', ms:'Brazil', ja:'ブラジル' },
+    coords:[-38.5,-12.9],
+    brought:{
+      pt:['Língua portuguesa — língua oficial de 215 milhões','Catolicismo — festas, igrejas barrocas coloniais','Arquitetura barroca colonial (Ouro Preto, Salvador)','Cana-de-açúcar — base da economia colonial','Sistema jurídico romano-português','Gado europeu, trigo e vinha','Feijoada — evoluída da tradição luso-africana','Semba → Samba: raízes musicais complexas'],
+      zh:['葡萄牙语——2.15亿人的官方语言','天主教——节日、殖民地巴洛克教堂','巴洛克殖民地建筑（黄金城、萨尔瓦多）','甘蔗——殖民地经济基础','罗马-葡萄牙法律体系','欧洲牲畜、小麦和葡萄','Feijoada炖黑豆——源自葡萄牙-非洲传统','森巴舞：复杂的音乐根源'],
+      ms:['Bahasa Portugis — bahasa rasmi 215 juta orang','Agama Katolik — perayaan, gereja barok kolonial','Senibina barok kolonial (Ouro Preto, Salvador)','Tebu — asas ekonomi kolonial','Sistem undang-undang Roman-Portugis','Ternakan Eropah, gandum dan anggur','Feijoada — dari tradisi Portugis-Afrika','Semba → Samba: akar muzik yang kompleks'],
+      ja:['ポルトガル語 — 2億1500万人の公用語','カトリック — 祭り・植民地バロック教会','バロック植民地建築（オウロプレット、サルバドール）','サトウキビ — 植民地経済の基盤','ローマ・ポルトガル法体系','ヨーロッパの家畜・小麦・ぶどう','フェイジョアーダ — ポルトガル・アフリカの伝統から','センバ → サンバ：複雑な音楽的ルーツ']
+    },
+    received:{
+      pt:['Mandioca/Cassava — farinha e pão (base alimentar)','Cacau — chocolate (transformou a Europa)','Tabaco — hábito europeu','Abacaxi — símbolo de hospitalidade','Borracha natural — revolução industrial','Ouro e diamantes (século XVIII — enriqueceu Portugal)','Pau-brasil — corante vermelho que deu nome ao país','Batata-doce, milho, tomate, pimento','Amendoim, baunilha, maracujá, goiaba'],
+      zh:['木薯/木薯粉——面粉和食物基础','可可——巧克力（改变了欧洲）','烟草——欧洲习俗','菠萝——待客之道的象征','天然橡胶——工业革命','黄金和钻石（18世纪——使葡萄牙致富）','巴西红木——赋予国家名字的红色染料','红薯、玉米、番茄、甜椒','花生、香草、百香果、番石榴'],
+      ms:['Ubi kayu/Kasava — tepung dan asas makanan','Koko — coklat (mengubah Eropah)','Tembakau — tabiat Eropah','Nanas — simbol keramahan','Getah asli — revolusi perindustrian','Emas dan berlian (abad ke-18 — memperkayakan Portugal)','Kayu Brazil — pewarna merah yang memberi nama negara','Ubi keledek, jagung, tomato, capsicum','Kacang tanah, vanila, buah markisa, jambu'],
+      ja:['キャッサバ/マニオク — 粉と食の基盤','カカオ — チョコレート（ヨーロッパを変えた）','タバコ — ヨーロッパの習慣に','パイナップル — おもてなしの象徴','天然ゴム — 産業革命','金とダイヤモンド（18世紀 — ポルトガルを富ませた）','ブラジルウッド — 国名の由来となった赤色染料','サツマイモ・トウモロコシ・トマト・ピーマン','ピーナッツ・バニラ・パッションフルーツ・グアバ']
+    }
+  },
+  {
+    id:'africa', emoji:'🌍', year:1415, color:'#5A7A3A',
+    names:{ pt:'África', zh:'非洲', ms:'Afrika', ja:'アフリカ' },
+    coords:[20,-5],
+    brought:{
+      pt:['Língua portuguesa — 5 países africanos lusófonos','Catolicismo e missões jesuítas','Arquitetura colonial em Luanda, Maputo, Praia','CPLP — Comunidade de Países de Língua Portuguesa','Músicas lusófonas: semba, morna (Cabo Verde), batuko','Igreja e ensino formal europeu','Administração e sistema jurídico português','Crioulo cabo-verdiano — língua própria única'],
+      zh:['葡萄牙语——5个非洲葡语国家','天主教和耶稣会传教','在罗安达、马普托、普拉亚的殖民建筑','CPLP——葡语国家共同体','葡语音乐：森巴、莫纳（佛得角）、巴图科','欧式教堂和正规教育','葡萄牙行政和法律体系','佛得角克里奥尔语——独特的本土语言'],
+      ms:['Bahasa Portugis — 5 negara Afrika berbahasa Portugis','Agama Katolik dan misi Jesuit','Senibina kolonial di Luanda, Maputo, Praia','CPLP — Komuniti Negara-Negara Berbahasa Portugis','Muzik lusofon: semba, morna (Cape Verde), batuque','Gereja dan pendidikan formal Eropah','Pentadbiran dan sistem undang-undang Portugis','Kreol Cape Verde — bahasa tempatan yang unik'],
+      ja:['ポルトガル語 — 5つのアフリカ・ポルトガル語圏国家','カトリックとイエズス会の宣教','ルアンダ・マプト・プライアの植民地建築','CPLP — ポルトガル語圏共同体','ルソフォン音楽：センバ、モルナ（カーボベルデ）、バトゥコ','教会とヨーロッパ式教育','ポルトガルの行政・法制度','カーボベルデ・クレオール語 — 独自の地元言語']
+    },
+    received:{
+      pt:['Ouro e marfim da Guiné e do Congo','Malagueta — pimenta africana (que deu nome ao Golfo)','Influência musical africana no Fado','Quiabo, inhame e dendê — hoje em culinária brasileira','Arte africana — influência no modernismo europeu (séc. XX)','Crioulos africanos — variedades únicas do português','Comércio triangular (capítulo mais doloroso)'],
+      zh:['几内亚和刚果的黄金与象牙','马拉盖塔辣椒——非洲辣椒（赐予海湾名称）','非洲音乐对法朵的影响','秋葵、山药和棕榈油——如今在巴西烹饪中','非洲艺术——对20世纪欧洲现代主义的影响','非洲克里奥尔语——葡语独特变体','三角贸易（最痛苦的篇章）'],
+      ms:['Emas dan gading dari Guinea dan Congo','Malagueta — lada Afrika (yang memberi nama teluk itu)','Pengaruh muzik Afrika pada Fado','Okra, yam dan minyak sawit — kini dalam masakan Brazil','Seni Afrika — pengaruh pada modernisme Eropah (abad ke-20)','Kreol Afrika — variasi unik bahasa Portugis','Perdagangan segitiga (bab yang paling menyakitkan)'],
+      ja:['ギニア・コンゴの金と象牙','マラゲッタ胡椒 — アフリカ産胡椒（湾の名前の由来）','アフリカ音楽のファドへの影響','オクラ・ヤム芋・パーム油 — 今やブラジル料理に','アフリカ美術 — 20世紀欧州モダニズムへの影響','アフリカ・クレオール語 — ポルトガル語の独自変種','三角貿易（最も辛い章）']
+    }
+  }
+];
+
+// ══════════════════════════════════════════
+// TIMELINE DATA
+// ══════════════════════════════════════════
+const timelineEvents = [
+  { year:1415, label:{ pt:'Conquista de Ceuta', zh:'攻占休达', ms:'Penaklukan Ceuta', ja:'セウタ征服' }, side:'left', color:'#1C2B4A', desc:{ pt:'Início oficial dos Descobrimentos', zh:'大发现的正式开始', ms:'Permulaan rasmi Penerokaan', ja:'大航海時代の正式な始まり' } },
+  { year:1419, label:{ pt:'Madeira & Açores', zh:'马德拉与亚速尔群岛', ms:'Madeira & Azores', ja:'マデイラ・アゾレス諸島' }, side:'right', color:'#4A7FC1', desc:{ pt:'Primeiras colónias atlânticas', zh:'第一批大西洋殖民地', ms:'Koloni Atlantik pertama', ja:'最初の大西洋植民地' } },
+  { year:1434, label:{ pt:'Cabo Bojador', zh:'博哈多尔角', ms:'Tanjung Bojador', ja:'ボハドール岬' }, side:'left', color:'#C8A255', desc:{ pt:'Gil Eanes ultrapassa o limite do mundo', zh:'吉尔·埃亚内斯突破世界边界', ms:'Gil Eanes melepasi "sempadan dunia"', ja:'ジル・エアネスが「世界の果て」を超えた' } },
+  { year:1441, label:{ pt:'Guiné', zh:'几内亚', ms:'Guinea', ja:'ギニア' }, side:'right', color:'#5A7A3A', desc:{ pt:'Exploração da costa ocidental africana', zh:'非洲西海岸的探索', ms:'Penerokaan pantai barat Afrika', ja:'アフリカ西海岸の探索' } },
+  { year:1445, label:{ pt:'Cabo Verde', zh:'佛得角', ms:'Cabo Verde', ja:'カーボベルデ' }, side:'left', color:'#5A7A3A', desc:{ pt:'Arquipélago descoberto e colonizado', zh:'群岛被发现并殖民', ms:'Kepulauan ditemui dan dijajah', ja:'諸島の発見と植民地化' } },
+  { year:1488, label:{ pt:'Cabo da Boa Esperança', zh:'好望角', ms:'Tanjung Harapan Baik', ja:'喜望峰' }, side:'right', color:'#4A7FC1', desc:{ pt:'Bartolomeu Dias contorna a África', zh:'巴尔托洛梅乌·迪亚士绕过非洲', ms:'Bartolomeu Dias mengelilingi Afrika', ja:'バルトロメウ・ディアスがアフリカを迂回' } },
+  { year:1498, label:{ pt:'Índia — Calecute', zh:'印度——卡利卡特', ms:'India — Calicut', ja:'インド — カリカット' }, side:'left', color:'#D4631E', desc:{ pt:'Vasco da Gama abre a rota marítima', zh:'瓦斯科·达·伽马开辟海上航线', ms:'Vasco da Gama membuka laluan laut', ja:'ヴァスコ・ダ・ガマが海路を開いた' } },
+  { year:1500, label:{ pt:'Brasil — Cabral', zh:'巴西——卡布拉尔', ms:'Brazil — Cabral', ja:'ブラジル — カブラル' }, side:'right', color:'#2D8A4E', desc:{ pt:'Pedro Álvares Cabral descobre o Brasil', zh:'佩德罗·卡布拉尔发现巴西', ms:'Pedro Álvares Cabral menemui Brazil', ja:'ペドロ・カブラルがブラジルを発見' } },
+  { year:1510, label:{ pt:'Goa — Capital do Estado da Índia', zh:'果阿——印度国的首都', ms:'Goa — Ibu Negara Estado India', ja:'ゴア — インド国の首都' }, side:'left', color:'#D4631E', desc:{ pt:'Afonso de Albuquerque conquista Goa', zh:'阿方索·德·阿尔布克尔克征服果阿', ms:'Afonso de Albuquerque menakluki Goa', ja:'アフォンソ・デ・アルブケルケがゴアを征服' } },
+  { year:1511, label:{ pt:'Malaca', zh:'马六甲', ms:'Melaka', ja:'マラッカ' }, side:'right', color:'#B8860B', desc:{ pt:'Controlo do estreito mais estratégico', zh:'控制最具战略意义的海峡', ms:'Kawalan selat paling strategik', ja:'最も戦略的な海峡の制御' } },
+  { year:1513, label:{ pt:'China — primeiros contactos', zh:'中国——首次接触', ms:'China — hubungan pertama', ja:'中国 — 最初の接触' }, side:'left', color:'#8B1A1A', desc:{ pt:'Jorge Álvares chega à China', zh:'若热·阿尔瓦雷斯抵达中国', ms:'Jorge Álvares tiba di China', ja:'ジョルジェ・アルヴァレスが中国に到達' } },
+  { year:1543, label:{ pt:'Japão — Tanegashima', zh:'日本——种子岛', ms:'Jepun — Tanegashima', ja:'日本 — 種子島' }, side:'right', color:'#C0392B', desc:{ pt:'Primeiros europeus a chegar ao Japão', zh:'第一批到达日本的欧洲人', ms:'Orang Eropah pertama tiba di Jepun', ja:'日本に到達した最初のヨーロッパ人' } },
+  { year:1557, label:{ pt:'Macau — Estabelecimento', zh:'澳门——建立', ms:'Macau — Penubuhan', ja:'マカオ — 設立' }, side:'left', color:'#8B1A1A', desc:{ pt:'Macau cede à China — base de comércio', zh:'澳门由中国授予——贸易基地', ms:'Macau diberikan oleh China — pangkalan perdagangan', ja:'中国から授与されたマカオ — 交易基地' } },
+  { year:1578, label:{ pt:'Alcácer Quibir', zh:'阿尔卡塞尔-基比尔', ms:'Alcácer Quibir', ja:'アルカセル・キビール' }, side:'right', color:'#8B0000', desc:{ pt:'Declínio do Império — D. Sebastião', zh:'帝国的衰落——塞巴斯蒂昂国王', ms:'Kemerosotan Empayar — Raja Sebastião', ja:'帝国の衰退 — セバスティアン王' } },
+];
+
+// ══════════════════════════════════════════
+// LEGACY DATA
+// ══════════════════════════════════════════
+const legacyItems = [
+  { icon:'🍽️', cat:{ pt:'Gastronomia', zh:'美食', ms:'Gastronomi', ja:'食文化' }, title:{ pt:'Tempura no Japão', zh:'日本天妇罗', ms:'Tempura di Jepun', ja:'日本の天ぷら' }, desc:{ pt:'Das "têmporas" cristãs portuguesas para o prato mais icónico do Japão. Os jesuítas portugueses fritavam vegetais em dias de jejum.', zh:'从葡萄牙基督教斋期"têmporas"演变为日本最标志性的菜肴，葡萄牙耶稣会士在斋戒日油炸蔬菜。', ms:'Dari "têmporas" Kristian Portugis kepada hidangan paling ikonik Jepun. Paderi Jesuit Portugal menggoreng sayuran pada hari berpuasa.', ja:'ポルトガルのキリスト教斎日「テンポラ」から日本最高の料理へ。ポルトガルのイエズス会士が断食日に野菜を揚げた。' }, flags:['🇵🇹','→','🇯🇵'] },
+  { icon:'🍮', cat:{ pt:'Doçaria', zh:'甜点', ms:'Kuih-muih', ja:'菓子' }, title:{ pt:'Pastel de Nata Global', zh:'葡挞遍及全球', ms:'Pastel de Nata Global', ja:'エッグタルトの世界展開' }, desc:{ pt:'Criado por monges de Belém, hoje é o símbolo de Hong Kong, Macau e de toda a Ásia.', zh:'由贝伦修道士创制，如今成为香港、澳门乃至整个亚洲的标志。', ms:'Dicipta oleh paderi Belém, kini menjadi simbol Hong Kong, Macau dan seluruh Asia.', ja:'ベレンの修道士が生み出し、今や香港・マカオ・アジア全域のシンボル。' }, flags:['🇵🇹','→','🇨🇳','🇭🇰','🇲🇴'] },
+  { icon:'🌶️', cat:{ pt:'Culinária', zh:'烹饪', ms:'Masakan', ja:'料理' }, title:{ pt:'Chili na Ásia', zh:'辣椒席卷亚洲', ms:'Cili di Asia', ja:'アジアのトウガラシ' }, desc:{ pt:'Portugal levou o pimento/chili das Américas para a Índia, China, Coreia e Tailândia — transformando toda a culinária asiática.', zh:'葡萄牙将美洲辣椒带到印度、中国、韩国和泰国，彻底改变了整个亚洲烹饪。', ms:'Portugal membawa capsicum/cili dari Amerika ke India, China, Korea dan Thailand — mengubah semua masakan Asia.', ja:'ポルトガルがアメリカ産唐辛子をインド・中国・韓国・タイへ持込み、アジア料理全体を変えた。' }, flags:['🌎','→','🇵🇹','→','🇮🇳','🇨🇳','🇰🇷','🇹🇭'] },
+  { icon:'🗣️', cat:{ pt:'Línguas', zh:'语言', ms:'Bahasa', ja:'言語' }, title:{ pt:'Kristang — Língua Viva', zh:'克里斯唐语——活着的语言', ms:'Kristang — Bahasa Hidup', ja:'クリスタン語 — 生きた言語' }, desc:{ pt:'O crioulo luso-malaio ainda é falado pela comunidade eurasiana de Malaca — 500 anos depois.', zh:'葡萄牙-马来混血克里奥尔语在马六甲欧亚社区至今仍在使用——500年后。', ms:'Kreol Portugis-Melayu masih dituturkan oleh komuniti Eurasian Melaka — 500 tahun kemudian.', ja:'ポルトガル・マレー語クレオールは、500年後の今もマラッカのユーラシアコミュニティで話されている。' }, flags:['🇵🇹','🇲🇾'] },
+  { icon:'🏛️', cat:{ pt:'Arquitectura', zh:'建筑', ms:'Senibina', ja:'建築' }, title:{ pt:'Barroco pelo Mundo', zh:'巴洛克遍布世界', ms:'Barok di Seluruh Dunia', ja:'世界に広がるバロック' }, desc:{ pt:'Igrejas barrocas em Goa, Macau, Salvador da Bahia e Luanda — o estilo português em 4 continentes.', zh:'印度果阿、澳门、巴伊亚萨尔瓦多、罗安达的巴洛克教堂——葡萄牙风格遍及4大洲。', ms:'Gereja barok di Goa, Macau, Salvador da Bahia dan Luanda — gaya Portugis di 4 benua.', ja:'ゴア・マカオ・サルバドール・ルアンダのバロック教会 — 4大陸にわたるポルトガル様式。' }, flags:['🇵🇹','🇮🇳','🇲🇴','🇧🇷','🇦🇴'] },
+  { icon:'📚', cat:{ pt:'Língua', zh:'语言', ms:'Bahasa', ja:'言語' }, title:{ pt:'9 Países Lusófonos', zh:'9个葡语国家', ms:'9 Negara Lusofon', ja:'9つのポルトガル語圏国家' }, desc:{ pt:'O português é a 6ª língua mais falada no mundo — 260 milhões de falantes em 5 continentes.', zh:'葡萄牙语是世界第六大语言——5大洲2.6亿使用者。', ms:'Bahasa Portugis ialah bahasa ke-6 paling banyak dituturkan di dunia — 260 juta penutur di 5 benua.', ja:'ポルトガル語は世界第6位の言語 — 5大陸で2億6000万人の話者。' }, flags:['🇵🇹','🇧🇷','🇦🇴','🇲🇿','🇨🇻','🇸🇹','🇬🇼','🇹🇱','🇲🇴'] },
+  { icon:'🎵', cat:{ pt:'Música', zh:'音乐', ms:'Muzik', ja:'音楽' }, title:{ pt:'Fado & Morna', zh:'法朵与莫纳', ms:'Fado & Morna', ja:'ファドとモルナ' }, desc:{ pt:'O Fado português tem raízes africanas — o morna cabo-verdiano é irmão do fado. Ambos partilham a saudade.', zh:'葡萄牙法朵有非洲根源——佛得角莫纳与法朵是兄弟，两者共享"乡愁"情感。', ms:'Fado Portugis mempunyai akar Afrika — morna Cape Verde adalah saudara fado. Kedua-duanya berkongsi saudade.', ja:'ポルトガルのファドにはアフリカのルーツがある — カーボベルデのモルナはファドの兄弟。両者はサウダーデを共有する。' }, flags:['🇵🇹','🇨🇻'] },
+  { icon:'⚽', cat:{ pt:'Cultura', zh:'文化', ms:'Budaya', ja:'文化' }, title:{ pt:'Futebol em Goa & África', zh:'果阿与非洲的足球', ms:'Bola Sepak di Goa & Afrika', ja:'ゴアとアフリカのサッカー' }, desc:{ pt:'O futebol chegou a Goa via Portugal — hoje Goa é o estado mais apaixonado pelo futebol da Índia.', zh:'足球经由葡萄牙传入果阿——今天果阿是印度最热爱足球的邦。', ms:'Bola sepak tiba di Goa melalui Portugal — hari ini Goa ialah negeri paling ghairah bola sepak di India.', ja:'サッカーはポルトガル経由でゴアへ — 今日ゴアはインドで最もサッカー熱狂的な州。' }, flags:['🇵🇹','🇮🇳','🇦🇴','🇲🇿'] },
+];
+
+// ══════════════════════════════════════════
+// COMPARE DATA
+// ══════════════════════════════════════════
+const compareItems = [
+  {
+    era:{ pt:'Século XV–XVI', zh:'15-16世纪', ms:'Abad XV–XVI', ja:'15〜16世紀' },
+    title:{ pt:'Comércio Global Exclusivo', zh:'独家全球贸易', ms:'Perdagangan Global Eksklusif', ja:'独占的なグローバル貿易' },
+    text:{ pt:'Portugal detinha o monopólio das rotas marítimas para a Índia, controlando o preço da pimenta, canela e cravo em toda a Europa.', zh:'葡萄牙垄断了通往印度的海上航线，控制着整个欧洲的胡椒、肉桂和丁香价格。', ms:'Portugal memegang monopoli laluan laut ke India, mengawal harga lada, kayu manis dan cengkih di seluruh Eropah.', ja:'ポルトガルはインドへの海路を独占し、ヨーロッパ全体での胡椒・シナモン・クローブの価格を支配した。' }
+  },
+  {
+    era:{ pt:'Hoje', zh:'今天', ms:'Hari Ini', ja:'今日' },
+    title:{ pt:'CPLP — Rede de 260 Milhões', zh:'葡语共同体——2.6亿人', ms:'CPLP — Rangkaian 260 Juta', ja:'CPLP — 2億6000万人のネットワーク' },
+    text:{ pt:'A Comunidade dos Países de Língua Portuguesa une 9 países em 5 continentes — o 6.º idioma mais falado no mundo.', zh:'葡语国家共同体将5大洲9个国家联合在一起——世界第六大语言。', ms:'Komuniti Negara-negara Berbahasa Portugis menyatukan 9 negara di 5 benua — bahasa ke-6 paling banyak dituturkan.', ja:'ポルトガル語圏共同体は5大陸9か国を結ぶ — 世界第6位の言語。' }
+  },
+  {
+    era:{ pt:'Século XVI', zh:'16世纪', ms:'Abad XVI', ja:'16世紀' },
+    title:{ pt:'A Maior Troca de Alimentos', zh:'最大的食物交换', ms:'Pertukaran Makanan Terbesar', ja:'最大の食物交換' },
+    text:{ pt:'Os portugueses levaram o chili, o milho e a batata-doce das Américas à Ásia — criando as culinárias que hoje consideramos "tradicionais".', zh:'葡萄牙人将辣椒、玉米和红薯从美洲带到亚洲——创造了我们今天认为"传统"的菜肴。', ms:'Orang Portugis membawa cili, jagung dan ubi keledek dari Amerika ke Asia — mencipta masakan yang kita anggap "tradisional" hari ini.', ja:'ポルトガル人がアメリカ大陸から唐辛子・トウモロコシ・サツマイモをアジアへ — 今日「伝統的」とされる料理を生み出した。' }
+  },
+  {
+    era:{ pt:'Hoje', zh:'今天', ms:'Hari Ini', ja:'今日' },
+    title:{ pt:'Vindaloo e Tempura — "locais"', zh:'咖喱和天妇罗——"地道"菜肴', ms:'Vindaloo dan Tempura — "tempatan"', ja:'ヴィンダルーと天ぷら — 「地元」料理' },
+    text:{ pt:'O vindaloo é considerado indiano, a tempura japonesa. Poucos sabem que ambos nasceram de receitas portuguesas dos séculos XVI–XVII.', zh:'咖喱被认为是印度菜，天妇罗被认为是日本菜。很少人知道两者都源自16-17世纪的葡萄牙食谱。', ms:'Vindaloo dianggap India, tempura Jepun. Sedikit yang tahu kedua-duanya lahir dari resipi Portugis abad XVI–XVII.', ja:'ヴィンダルーはインド料理、天ぷらは日本料理とされている。両者が16〜17世紀のポルトガルレシピから生まれたことを知る人は少ない。' }
+  },
+];
+
+// ══════════════════════════════════════════
+// CURRENT LANGUAGE
+// ══════════════════════════════════════════
+let currentLang = 'pt';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('onclick').includes(`'${lang}'`));
+  });
+  // Update all data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (translations[lang] && translations[lang][key]) {
+      el.textContent = translations[lang][key];
+    }
+  });
+  // Re-render dynamic content
+  renderExchangeCards();
+  renderLegacyGrid();
+  renderCompareGrid();
+  renderTimeline();
+}
+
+// ══════════════════════════════════════════
+// RENDER EXCHANGE CARDS
+// ══════════════════════════════════════════
+function renderExchangeCards() {
+  const grid = document.getElementById('exchange-grid');
+  const lang = currentLang;
+  const t = translations[lang];
+  grid.innerHTML = regions.map(r => `
+    <div class="exchange-card fade-in visible">
+      <div class="card-header">
+        <div class="card-emoji">${r.emoji}</div>
+        <div class="card-meta">
+          <span class="card-year">${r.year}</span>
+          <div class="card-name" style="color:${r.color}">${r.names[lang]}</div>
+          <div class="card-accent" style="background:${r.color}"></div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="exchange-col">
+          <div class="exchange-col-label">${t.brought_label}</div>
+          <ul class="exchange-list">
+            ${r.brought[lang].slice(0,5).map(item => `<li>${item}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="exchange-col">
+          <div class="exchange-col-label">${t.received_label}</div>
+          <ul class="exchange-list">
+            ${r.received[lang].slice(0,5).map(item => `<li>${item}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════
+// RENDER LEGACY GRID
+// ══════════════════════════════════════════
+function renderLegacyGrid() {
+  const grid = document.getElementById('legacy-grid');
+  const lang = currentLang;
+  grid.innerHTML = legacyItems.map(item => `
+    <div class="legacy-item fade-in visible">
+      <span class="legacy-icon">${item.icon}</span>
+      <div class="legacy-category">${item.cat[lang]}</div>
+      <div class="legacy-title">${item.title[lang]}</div>
+      <div class="legacy-desc">${item.desc[lang]}</div>
+      <div class="legacy-flag-row">${item.flags.map(f => `<span class="legacy-flag">${f}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════
+// RENDER COMPARE GRID
+// ══════════════════════════════════════════
+function renderCompareGrid() {
+  const grid = document.getElementById('compare-grid');
+  const lang = currentLang;
+  grid.innerHTML = compareItems.map(item => `
+    <div class="compare-item">
+      <div class="compare-era">${item.era[lang]}</div>
+      <div class="compare-title">${item.title[lang]}</div>
+      <div class="compare-text">${item.text[lang]}</div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════
+// RENDER TIMELINE (SVG)
+// ══════════════════════════════════════════
+function renderTimeline() {
+  const svg = document.getElementById('timeline-svg');
+  const lang = currentLang;
+  const W = svg.parentElement.offsetWidth;
+  const nodeH = 80;
+  const totalH = timelineEvents.length * nodeH + 60;
+  const cx = W / 2;
+  const branchLen = Math.min(cx - 40, 220);
+
+  svg.setAttribute('viewBox', `0 0 ${W} ${totalH}`);
+  svg.setAttribute('height', totalH);
+
+  let html = `
+    <line x1="${cx}" y1="20" x2="${cx}" y2="${totalH - 20}" 
+          stroke="#EBEBEB" stroke-width="2"/>
+  `;
+
+  timelineEvents.forEach((ev, i) => {
+    const y = 40 + i * nodeH;
+    const isLeft = ev.side === 'left';
+    const bx = isLeft ? cx - branchLen : cx + branchLen;
+    const labelX = isLeft ? cx - branchLen - 10 : cx + branchLen + 10;
+    const anchor = isLeft ? 'end' : 'start';
+
+    html += `
+      <line x1="${cx}" y1="${y}" x2="${bx}" y2="${y}"
+            stroke="${ev.color}" stroke-width="1.5" stroke-opacity="0.5"/>
+      <circle cx="${cx}" cy="${y}" r="4" fill="${ev.color}"/>
+      <circle cx="${bx}" cy="${y}" r="7" fill="white" stroke="${ev.color}" stroke-width="1.5"/>
+      <text x="${labelX}" y="${y - 10}" 
+            font-family="Cormorant Garamond, serif" font-size="13" 
+            fill="#1C2B4A" text-anchor="${anchor}" font-weight="500">
+        ${ev.label[lang]}
+      </text>
+      <text x="${labelX}" y="${y + 5}" 
+            font-family="EB Garamond, serif" font-size="11" 
+            fill="#7A7A7A" text-anchor="${anchor}" font-style="italic">
+        ${ev.desc[lang]}
+      </text>
+      <text x="${bx}" y="${y + 4}" 
+            font-family="Cormorant Garamond, serif" font-size="9.5" 
+            fill="${ev.color}" text-anchor="middle" font-weight="600">
+        ${ev.year}
+      </text>
+    `;
+  });
+
+  svg.innerHTML = html;
+}
+
+// ══════════════════════════════════════════
+// D3 GLOBE
+// ══════════════════════════════════════════
+const seaRoutes = [
+  { from:[-9.1,38.7], to:[-23.5,14.9], color:'#C8A255', label:'Cabo Verde 1445' },
+  { from:[-9.1,38.7], to:[-15.0,11.5], color:'#C8A255', label:'Guiné 1441' },
+  { from:[-9.1,38.7], to:[6.7,0.3],    color:'#C8A255', label:'São Tomé 1470' },
+  { from:[6.7,0.3],   to:[13.2,-8.8],  color:'#C8A255', label:'Angola 1484' },
+  { from:[-9.1,38.7], to:[18.4,-34.3], color:'#4A7FC1', label:'Cabo da Boa Esperança 1488' },
+  { from:[18.4,-34.3],to:[40.7,-15.0], color:'#4A7FC1', label:'Moçambique 1498' },
+  { from:[40.7,-15.0],to:[75.7,11.2],  color:'#4A7FC1', label:'Calecute 1498' },
+  { from:[-9.1,38.7], to:[-38.5,-12.9],color:'#2D8A4E', label:'Brasil 1500' },
+  { from:[75.7,11.2], to:[73.8,15.5],  color:'#D4631E', label:'Goa 1510' },
+  { from:[73.8,15.5], to:[102.2,2.2],  color:'#D4631E', label:'Malaca 1511' },
+  { from:[102.2,2.2], to:[113.5,22.2], color:'#C0392B', label:'Macau 1513' },
+  { from:[102.2,2.2], to:[129.9,32.7], color:'#C0392B', label:'Japão 1543' },
+];
+
+const globePorts = [
+  { name:'Lisboa', coords:[-9.1,38.7], type:'origin' },
+  { name:'Cabo Verde', coords:[-23.5,14.9], type:'colony' },
+  { name:'Guiné', coords:[-15.0,11.5], type:'trading' },
+  { name:'São Tomé', coords:[6.7,0.3], type:'colony' },
+  { name:'Angola', coords:[13.2,-8.8], type:'colony' },
+  { name:'Boa Esperança', coords:[18.4,-34.3], type:'waypoint' },
+  { name:'Moçambique', coords:[40.7,-15.0], type:'colony' },
+  { name:'Calecute', coords:[75.7,11.2], type:'trading' },
+  { name:'Goa', coords:[73.8,15.5], type:'capital' },
+  { name:'Brasil', coords:[-38.5,-12.9], type:'colony' },
+  { name:'Malaca', coords:[102.2,2.2], type:'trading' },
+  { name:'Macau', coords:[113.5,22.2], type:'trading' },
+  { name:'Japão', coords:[129.9,32.7], type:'trading' },
+];
+
+function initGlobe() {
+  const canvas = document.getElementById('globe-canvas');
+  const W = canvas.offsetWidth;
+  const H = canvas.offsetHeight;
+  canvas.width = W;
+  canvas.height = H;
+
+  const ctx = canvas.getContext('2d');
+  const radius = Math.min(W, H) / 2 - 20;
+  const cx = W / 2, cy = H / 2;
+
+  const projection = d3.geoOrthographic()
+    .scale(radius)
+    .translate([cx, cy])
+    .clipAngle(90);
+
+  const pathGen = d3.geoPath(projection, ctx);
+
+  let rotation = [-10, -20, 0];
+  let isDragging = false;
+  let lastMouse = null;
+  let autoRotate = true;
+  const tooltip = document.getElementById('globe-tooltip');
+
+  function draw(world) {
+    ctx.clearRect(0, 0, W, H);
+    projection.rotate(rotation);
+
+    // Ocean
+    ctx.beginPath();
+    pathGen({ type:'Sphere' });
+    ctx.fillStyle = '#F5F5F0';
+    ctx.fill();
+    ctx.strokeStyle = '#E8E0D0';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+
+    // Graticule
+    ctx.beginPath();
+    pathGen(d3.geoGraticule()());
+    ctx.strokeStyle = 'rgba(0,0,0,0.04)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+
+    // Countries
+    if (world) {
+      const countries = topojson.feature(world, world.objects.countries);
+      ctx.beginPath();
+      pathGen(countries);
+      ctx.fillStyle = '#EDE8DF';
+      ctx.fill();
+      ctx.strokeStyle = '#D5CFC6';
+      ctx.lineWidth = 0.4;
+      ctx.stroke();
+    }
+
+    // Sea routes
+    seaRoutes.forEach(route => {
+      const line = {
+        type: 'LineString',
+        coordinates: [route.from, route.to]
+      };
+      ctx.beginPath();
+      pathGen(line);
+      ctx.strokeStyle = route.color;
+      ctx.lineWidth = 1.5;
+      ctx.globalAlpha = 0.75;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    });
+
+    // Ports
+    globePorts.forEach(port => {
+      const [x, y] = projection(port.coords);
+      if (!x || !y) return;
+      const visible = d3.geoDistance(port.coords, projection.invert([x, y])) < 0.01;
+      if (!visible) {
+        // Check if actually in front hemisphere
+        const rotRad = rotation.map(d => d * Math.PI / 180);
+        const coords = port.coords.map(d => d * Math.PI / 180);
+        const cosAngle = Math.sin(coords[1]) * Math.sin(-rotRad[1]) +
+                         Math.cos(coords[1]) * Math.cos(-rotRad[1]) * Math.cos(coords[0] - (-rotRad[0]));
+        if (cosAngle < 0) return;
+      }
+
+      const r = port.type === 'origin' ? 6 : port.type === 'capital' ? 5 : 3.5;
+      const color = port.type === 'origin' ? '#C8A255' : port.type === 'capital' ? '#D4631E' : '#1C2B4A';
+
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+
+    // Sphere border
+    ctx.beginPath();
+    pathGen({ type:'Sphere' });
+    ctx.strokeStyle = '#C8A255';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  let world = null;
+  const animFrame = { id: null };
+
+  d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+    .then(data => { world = data; startAnim(); })
+    .catch(() => { startAnim(); });
+
+  function startAnim() {
+    function animate() {
+      if (autoRotate && !isDragging) rotation[0] += 0.12;
+      draw(world);
+      animFrame.id = requestAnimationFrame(animate);
+    }
+    animate();
+  }
+
+  // Drag interaction
+  canvas.addEventListener('mousedown', e => {
+    isDragging = true;
+    autoRotate = false;
+    lastMouse = [e.clientX, e.clientY];
+  });
+  window.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    const dx = e.clientX - lastMouse[0];
+    const dy = e.clientY - lastMouse[1];
+    rotation[0] += dx * 0.3;
+    rotation[1] -= dy * 0.3;
+    rotation[1] = Math.max(-85, Math.min(85, rotation[1]));
+    lastMouse = [e.clientX, e.clientY];
+  });
+  window.addEventListener('mouseup', () => {
+    isDragging = false;
+    setTimeout(() => { autoRotate = true; }, 2000);
+  });
+
+  // Touch
+  canvas.addEventListener('touchstart', e => {
+    isDragging = true;
+    autoRotate = false;
+    lastMouse = [e.touches[0].clientX, e.touches[0].clientY];
+    e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener('touchmove', e => {
+    if (!isDragging) return;
+    const dx = e.touches[0].clientX - lastMouse[0];
+    const dy = e.touches[0].clientY - lastMouse[1];
+    rotation[0] += dx * 0.3;
+    rotation[1] -= dy * 0.3;
+    rotation[1] = Math.max(-85, Math.min(85, rotation[1]));
+    lastMouse = [e.touches[0].clientX, e.touches[0].clientY];
+    e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener('touchend', () => {
+    isDragging = false;
+    setTimeout(() => { autoRotate = true; }, 3000);
+  });
+
+  // Hover tooltip
+  canvas.addEventListener('mousemove', e => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    let found = null;
+    globePorts.forEach(port => {
+      const [px, py] = projection(port.coords);
+      if (!px || !py) return;
+      const dist = Math.sqrt((mx-px)**2 + (my-py)**2);
+      if (dist < 12) found = port;
+    });
+    if (found) {
+      tooltip.style.opacity = '1';
+      tooltip.style.left = (mx + 12) + 'px';
+      tooltip.style.top = (my - 10) + 'px';
+      const lang = currentLang;
+      const regionData = regions.find(r => r.names.pt.toLowerCase().includes(found.name.toLowerCase().split(' ')[0]));
+      tooltip.textContent = found.name + (regionData ? ` — ${regionData.names[lang]}` : '');
+    } else {
+      tooltip.style.opacity = '0';
+    }
+  });
+}
+
+// ══════════════════════════════════════════
+// SCROLL ANIMATIONS
+// ══════════════════════════════════════════
+function initScrollAnim() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  renderExchangeCards();
+  renderLegacyGrid();
+  renderCompareGrid();
+  renderTimeline();
+  initScrollAnim();
+
+  // Delay globe init so layout settles
+  setTimeout(initGlobe, 100);
+
+  // Re-render timeline on resize
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(renderTimeline, 200);
+  });
+});
+</script>
+</body>
+</html>
